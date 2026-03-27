@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Trip — Dhaka · Kaptai · Rangamati</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --ink: #1a1a18;
+    --ink2: #3d3d39;
+    --muted: #7a7a72;
+    --faint: #efefeb;
+    --line: #e0e0d8;
+    --accent: #c8622a;
+    --accent2: #2a6e5c;
+    --paper: #faf9f5;
+    --white: #ffffff;
+    --red-bg: #fdf0ea;
+    --green-bg: #eaf4f0;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  header {
+    background: var(--ink);
+    color: var(--white);
+    padding: 3.5rem 2rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      45deg, transparent, transparent 60px,
+      rgba(255,255,255,0.025) 60px, rgba(255,255,255,0.025) 61px
+    );
+  }
+  .header-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.45);
+    margin-bottom: 1rem;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 6vw, 3.4rem);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    position: relative;
+  }
+  .route {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 1rem;
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.06em;
+    position: relative;
+    flex-wrap: wrap;
+  }
+  .route span { color: #e8a07a; }
+  .dot { width: 5px; height: 5px; background: rgba(255,255,255,0.25); border-radius: 50%; flex-shrink:0; }
+
+  main { max-width: 980px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+  .section-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 2.5rem;
+  }
+  .card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 1.1rem 1.2rem;
+  }
+  .card-label { font-size: 11px; color: var(--muted); letter-spacing: 0.05em; margin-bottom: 6px; font-family: 'DM Mono', monospace; }
+  .card-value { font-family: 'Playfair Display', serif; font-size: 1.45rem; font-weight: 600; color: var(--ink); }
+  .card-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .card.total { border-color: var(--ink); background: var(--ink); }
+  .card.total .card-label { color: rgba(255,255,255,0.45); }
+  .card.total .card-value { color: var(--white); }
+  .card.total .card-sub { color: rgba(255,255,255,0.4); }
+
+  .table-wrap { background: var(--white); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-bottom: 2.5rem; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { background: var(--faint); }
+  th { padding: 10px 16px; text-align: left; font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 400; white-space: nowrap; }
+  th:not(:first-child) { text-align: right; }
+  td { padding: 12px 16px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink2); }
+  td:not(:first-child) { text-align: right; font-family: 'DM Mono', monospace; font-size: 13px; }
+  td:first-child { font-weight: 500; color: var(--ink); }
+  .pos { color: var(--accent2); font-weight: 500; }
+  .neg { color: var(--accent); font-weight: 500; }
+  tbody tr:hover { background: var(--faint); }
+
+  .settlements { background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 1.5rem; margin-bottom: 2.5rem; }
+  .settle-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; flex-wrap: wrap; }
+  .settle-row:last-child { border-bottom: none; }
+  .person-from { font-weight: 500; color: var(--accent); }
+  .person-to { font-weight: 500; color: var(--accent2); }
+  .arrow-icon { color: var(--muted); font-size: 12px; flex-shrink: 0; }
+  .settle-amount { margin-left: auto; font-family: 'DM Mono', monospace; font-size: 13px; background: var(--red-bg); color: var(--accent); padding: 3px 10px; border-radius: 6px; font-weight: 500; }
+
+  .tabs { display: flex; gap: 6px; margin-bottom: 1.2rem; flex-wrap: wrap; }
+  .tab-btn { padding: 7px 16px; border-radius: 8px; border: 1px solid var(--line); background: transparent; font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--muted); cursor: pointer; transition: all 0.15s; }
+  .tab-btn:hover { border-color: var(--ink2); color: var(--ink); }
+  .tab-btn.active { background: var(--ink); color: var(--white); border-color: var(--ink); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .person-card { background: var(--white); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-bottom: 1rem; }
+  .person-header { display: flex; align-items: center; gap: 12px; padding: 1rem 1.2rem; background: var(--faint); border-bottom: 1px solid var(--line); cursor: pointer; user-select: none; }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; flex-shrink: 0; }
+  .person-meta { flex: 1; min-width: 0; }
+  .person-name { font-weight: 500; font-size: 15px; color: var(--ink); }
+  .person-stats { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .person-balance-badge { font-family: 'DM Mono', monospace; font-size: 12px; padding: 4px 10px; border-radius: 6px; font-weight: 500; white-space: nowrap; }
+  .person-body { display: none; overflow-x: auto; }
+  .person-body.open { display: block; }
+  .person-body table td { font-size: 13px; }
+  .person-body table td:first-child { color: var(--ink2); max-width: 240px; }
+  .chevron { transition: transform 0.2s; color: var(--muted); font-size: 11px; flex-shrink: 0; }
+  .chevron.open { transform: rotate(180deg); }
+
+  .items-note { font-size: 12px; color: var(--muted); margin-bottom: 1rem; font-family: 'DM Mono', monospace; }
+  .items-table-wrap { background: var(--white); border: 1px solid var(--line); border-radius: 14px; overflow-x: auto; }
+  .items-table-wrap table td:nth-child(1) { color: var(--muted); font-family: 'DM Mono', monospace; font-size: 12px; width: 30px; text-align: left !important; }
+  .items-table-wrap table td:nth-child(3) { font-family: 'DM Mono', monospace; font-size: 13px; }
+  .items-table-wrap table td:nth-child(5) { color: var(--muted); font-size: 12px; max-width: 200px; text-align: left !important; white-space: normal; }
+
+  footer { text-align: center; padding: 2rem; font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; border-top: 1px solid var(--line); margin-top: 2rem; letter-spacing: 0.04em; }
+
+  @media (max-width: 600px) {
+    header { padding: 2.5rem 1.2rem 2rem; }
+    main { padding: 1.5rem 1rem 3rem; }
+    th, td { padding: 9px 10px; }
+    .settle-amount { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-eyebrow">Group Travel · March 2026</div>
+  <h1>Trip<br/>Dhaka–Kaptai–Rangamati</h1>
+  <div class="route">
+    <span>Dhaka</span><div class="dot"></div>
+    <span>Chittagong</span><div class="dot"></div>
+    <span>Kaptai</span><div class="dot"></div>
+    <span>Rangamati</span>
+  </div>
+</header>
+
+<main>
+
+  <div class="section-title">Overview</div>
+  <div class="cards-grid" id="cards-grid"></div>
+
+  <div class="section-title">Balance Summary</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Person</th>
+          <th>Total Paid (৳)</th>
+          <th>Fair Share (৳)</th>
+          <th>Difference (৳)</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="balance-tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="section-title">Settlements</div>
+  <div class="settlements" id="settlements"></div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('breakdown',this)">Per Person</button>
+    <button class="tab-btn" onclick="switchTab('items',this)">All Items</button>
+  </div>
+
+  <div class="tab-panel active" id="tab-breakdown">
+    <div id="breakdown-content"></div>
+  </div>
+
+  <div class="tab-panel" id="tab-items">
+    <div class="items-note">* cigarette costs exclude Aga &nbsp;|&nbsp; dinner & lunch split by individual orders</div>
+    <div class="items-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="text-align:left">#</th>
+            <th>Item</th>
+            <th>Amount (৳)</th>
+            <th>Paid By</th>
+            <th style="text-align:left">Split Among</th>
+          </tr>
+        </thead>
+        <tbody id="items-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<footer>trip group · siam · paul · aga · nafi · akib · march 2026</footer>
+
+<script>
+const people = ['Siam','Paul','Aga','Nafi','Akib'];
+const avatarColors = {
+  Siam: { bg:'#e8f0fb', fg:'#2a5cb8' },
+  Paul: { bg:'#fbeae8', fg:'#b83a2a' },
+  Aga:  { bg:'#eaf4ee', fg:'#2a7a4a' },
+  Nafi: { bg:'#f9eef8', fg:'#8a3a9a' },
+  Akib: { bg:'#fef4e6', fg:'#b86a10' },
+};
+
+function eq(ps, total) {
+  const s = {};
+  ps.forEach(p => s[p] = total / ps.length);
+  return s;
+}
+function eqEx(ps, total, ex) {
+  const inc = ps.filter(p => !ex.includes(p));
+  const s = {};
+  inc.forEach(p => s[p] = total / inc.length);
+  ex.forEach(p => s[p] = 0);
+  return s;
+}
+
+const dinnerShares = { Aga:275, Akib:275, Paul:333.33, Nafi:333.33, Siam:333.33 };
+const lunchShares  = { Paul:477, Aga:307, Akib:307, Siam:317, Nafi:317 };
+
+const expenses = [
+  { label:'DHK–CTG bus ticket',          paidBy:'Siam', total:2000, shares:eq(people,2000) },
+  { label:'DHK–CTG bus ticket',          paidBy:'Aga',  total:2000, shares:eq(people,2000) },
+  { label:'Lucky Red',                    paidBy:'Siam', total:240,  shares:eq(people,240) },
+  { label:'Medicine',                     paidBy:'Siam', total:45,   shares:eq(people,45) },
+  { label:'Pepsi',                        paidBy:'Paul', total:40,   shares:eq(people,40) },
+  { label:'Cha (CTG)',                    paidBy:'Paul', total:50,   shares:eq(people,50) },
+  { label:'Cigarette',                    paidBy:'Siam', total:420,  shares:eqEx(people,420,['Aga']) },
+  { label:'GEC to Boddarhat',             paidBy:'Aga',  total:75,   shares:eq(people,75) },
+  { label:'Boddarhat to Lichubagan',      paidBy:'Paul', total:350,  shares:eq(people,350) },
+  { label:'Breakfast',                    paidBy:'Akib', total:420,  shares:eq(people,420) },
+  { label:'Lichubagan–Kaptai transport',  paidBy:'Paul', total:800,  shares:eq(people,800) },
+  { label:'Coke + Cigg + Shampoo + Soap',paidBy:'Paul', total:312,  shares:eqEx(people,312,['Aga']) },
+  { label:'Hotel in Kaptai',              paidBy:'Siam', total:1200, shares:eq(people,1200) },
+  { label:'Lunch (25 Mar)',               paidBy:'Paul', total:1750, shares:lunchShares },
+  { label:'Anarosh',                      paidBy:'Paul', total:30,   shares:eq(people,30) },
+  { label:'Pani + Ruti',                  paidBy:'Siam', total:65,   shares:eq(people,65) },
+  { label:'Sprite + Card',                paidBy:'Paul', total:135,  shares:eq(people,135) },
+  { label:'Dinner (25 Mar) — part 1',     paidBy:'Siam', total:1000, shares:{} },
+  { label:'Dinner (25 Mar) — part 2',     paidBy:'Siam', total:550,  shares:{} },
+  { label:'Water + Fanta',                paidBy:'Siam', total:120,  shares:eq(people,120) },
+  { label:'Cigarette (2)',                paidBy:'Siam', total:220,  shares:eqEx(people,220,['Aga']) },
+  { label:'Water 2L',                     paidBy:'Aga',  total:40,   shares:eq(people,40) },
+  { label:'Derby',                        paidBy:'Paul', total:80,   shares:eqEx(people,80,['Aga']) },
+  { label:'Chips + Cake',                 paidBy:'Paul', total:150,  shares:eq(people,150) },
+  { label:'Water 2L',                     paidBy:'Paul', total:60,   shares:eq(people,60) },
+  { label:'Lunch (26 Mar)',               paidBy:'Akib', total:1500, shares:eq(people,1500) },
+  { label:'Fanta',                        paidBy:'Akib', total:80,   shares:eq(people,80) },
+  { label:'Boat fare',                    paidBy:'Aga',  total:500,  shares:eq(people,500) },
+  { label:'Boat fare',                    paidBy:'Paul', total:2000, shares:eq(people,2000) },
+  { label:'Boat fare',                    paidBy:'Akib', total:1500, shares:eq(people,1500) },
+  { label:'CNG',                          paidBy:'Akib', total:70,   shares:eq(people,70) },
+  { label:'CNG',                          paidBy:'Nafi', total:500,  shares:eq(people,500) },
+  { label:'Cha',                          paidBy:'Nafi', total:130,  shares:eq(people,130) },
+  { label:'CNG',                          paidBy:'Nafi', total:700,  shares:eq(people,700) },
+  { label:'CNG',                          paidBy:'Nafi', total:200,  shares:eq(people,200) },
+  { label:'CTG to Dhaka bus',             paidBy:'Nafi', total:4000, shares:eq(people,4000) },
+  { label:'Dinner (Nafi)',                paidBy:'Nafi', total:500,  shares:eq(people,500) },
+];
+
+people.forEach(p => {
+  const frac = (dinnerShares[p]||0) / 1550;
+  expenses[17].shares[p] = frac * 1000;
+  expenses[18].shares[p] = frac * 550;
+});
+
+const paid = {}, owed = {};
+people.forEach(p => { paid[p]=0; owed[p]=0; });
+expenses.forEach(e => {
+  paid[e.paidBy] += e.total;
+  people.forEach(p => { owed[p] += (e.shares[p]||0); });
+});
+const balance = {};
+people.forEach(p => balance[p] = paid[p] - owed[p]);
+const totalTrip = expenses.reduce((s,e)=>s+e.total,0);
+
+// Cards
+document.getElementById('cards-grid').innerHTML =
+  `<div class="card total"><div class="card-label">Total Trip Cost</div><div class="card-value">৳${Math.round(totalTrip).toLocaleString()}</div><div class="card-sub">${expenses.length} transactions · 5 people</div></div>` +
+  people.map(p=>`<div class="card"><div class="card-label">${p}</div><div class="card-value">৳${Math.round(owed[p]).toLocaleString()}</div><div class="card-sub">paid ৳${Math.round(paid[p]).toLocaleString()}</div></div>`).join('');
+
+// Balance table
+document.getElementById('balance-tbody').innerHTML = people.map(p => {
+  const b = balance[p];
+  const cls = b>=0?'pos':'neg';
+  return `<tr>
+    <td><span style="display:inline-flex;align-items:center;gap:8px">
+      <span style="width:28px;height:28px;border-radius:50%;background:${avatarColors[p].bg};color:${avatarColors[p].fg};display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0">${p[0]}</span>${p}
+    </span></td>
+    <td>৳${Math.round(paid[p]).toLocaleString()}</td>
+    <td>৳${Math.round(owed[p]).toLocaleString()}</td>
+    <td class="${cls}">৳${Math.round(Math.abs(b)).toLocaleString()}</td>
+    <td class="${cls}">${b>=0?'gets back ৳'+Math.round(b).toLocaleString():'owes ৳'+Math.round(-b).toLocaleString()}</td>
+  </tr>`;
+}).join('');
+
+// Settlements
+const bal2 = {}; people.forEach(p=>bal2[p]=balance[p]);
+const txns = [];
+for(let i=0;i<50;i++){
+  const creds=people.filter(p=>bal2[p]>0.5).sort((a,b)=>bal2[b]-bal2[a]);
+  const debts=people.filter(p=>bal2[p]<-0.5).sort((a,b)=>bal2[a]-bal2[b]);
+  if(!creds.length||!debts.length) break;
+  const c=creds[0],d=debts[0],amt=Math.min(bal2[c],-bal2[d]);
+  txns.push({from:d,to:c,amount:amt});
+  bal2[c]-=amt; bal2[d]+=amt;
+}
+document.getElementById('settlements').innerHTML =
+  `<p style="font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:12px">minimum ${txns.length} payment${txns.length!==1?'s':''} to settle all debts</p>` +
+  txns.map(t=>`<div class="settle-row">
+    <span class="person-from">${t.from}</span>
+    <span class="arrow-icon">pays →</span>
+    <span class="person-to">${t.to}</span>
+    <span class="settle-amount">৳${Math.round(t.amount).toLocaleString()}</span>
+  </div>`).join('');
+
+// Per-person breakdown
+document.getElementById('breakdown-content').innerHTML = people.map(p => {
+  const ac = avatarColors[p];
+  const b = balance[p];
+  const badgeSty = b>=0?`background:var(--green-bg);color:var(--accent2)`:`background:var(--red-bg);color:var(--accent)`;
+  const badgeTxt = b>=0?`+৳${Math.round(b).toLocaleString()}`:`−৳${Math.round(-b).toLocaleString()}`;
+  const rows = expenses.filter(e=>(e.shares[p]||0)>0).map(e=>
+    `<tr>
+      <td style="text-align:left!important;font-weight:400">${e.label}</td>
+      <td>৳${Math.round(e.shares[p])}</td>
+      <td>${e.paidBy===p?`<span style="color:var(--accent2);font-size:11px;font-family:'DM Sans',sans-serif">you paid</span>`:e.paidBy}</td>
+    </tr>`).join('');
+  return `<div class="person-card">
+    <div class="person-header" onclick="toggleP('${p}')">
+      <div class="avatar" style="background:${ac.bg};color:${ac.fg}">${p[0]}</div>
+      <div class="person-meta">
+        <div class="person-name">${p}</div>
+        <div class="person-stats">paid ৳${Math.round(paid[p]).toLocaleString()} · share ৳${Math.round(owed[p]).toLocaleString()}</div>
+      </div>
+      <span class="person-balance-badge" style="${badgeSty}">${badgeTxt}</span>
+      <span class="chevron" id="chev-${p}">▼</span>
+    </div>
+    <div class="person-body" id="body-${p}">
+      <table>
+        <thead><tr><th style="text-align:left">Item</th><th>Share (৳)</th><th>Paid by</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  </div>`;
+}).join('');
+
+// All items
+document.getElementById('items-tbody').innerHTML = expenses.map((e,i)=>{
+  const split = people.filter(p=>(e.shares[p]||0)>0).join(', ');
+  return `<tr>
+    <td>${i+1}</td>
+    <td style="text-align:left!important;font-weight:400">${e.label}</td>
+    <td>৳${e.total.toLocaleString()}</td>
+    <td style="text-align:right">${e.paidBy}</td>
+    <td>${split}</td>
+  </tr>`;
+}).join('');
+
+function toggleP(p){
+  document.getElementById('body-'+p).classList.toggle('open');
+  document.getElementById('chev-'+p).classList.toggle('open');
+}
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+id).classList.add('active');
+}
+</script>
+</body>
+</html>
